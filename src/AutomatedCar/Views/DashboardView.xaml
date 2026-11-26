@@ -70,6 +70,7 @@
                                 <TextBlock Grid.Row="5" Grid.Column="0">Distance Y:</TextBlock>
                                 <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Car.VirtualFunctionBus.DummyPacket.DistanceY}"/>
                             </Grid>
+							<TextBlock Text="Figyelem: 70 km/h felett az AEB nem tud minden helyzetet kezelni!" Foreground="#FF5252" FontWeight="Bold" TextWrapping="Wrap" Margin="0,12,0,0" IsVisible="{Binding $parent[UserControl].DataContext.IsWarningVisible}"/>
                         </StackPanel>
                     </DataTemplate>
                 </ContentControl.ContentTemplate>
