@@ -12,6 +12,11 @@ namespace AutomatedCar.SystemComponents.Movement.Interfaces
         /// <returns>The new speed in m/s.</returns>
         double UpdateSpeed(double driveForce, double brake, double dt);
 
+        /// <summary>Gets the brake pedal position that slows the car down at most by the given deceleration at the current speed.</summary>
+        /// <param name="deceleration">Wanted deceleration in m/s^2.</param>
+        /// <returns>Brake pedal position [0..100].</returns>
+        int GetBrakePedalFor(double deceleration);
+
         /// <summary>Gets the rpm of the wheels at the current speed.</summary>
         /// <returns>Wheel rpm, negative when going backwards.</returns>
         double GetWheelRpm();

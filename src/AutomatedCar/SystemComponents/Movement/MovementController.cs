@@ -89,6 +89,11 @@ namespace AutomatedCar.SystemComponents.Movement
             this.inputResolver.SetAssistInput(source, input);
         }
 
+        public int GetBrakePedalFor(double deceleration)
+        {
+            return this.dynamics.GetBrakePedalFor(deceleration);
+        }
+
         public void ShiftUp()
         {
             if (this.inputResolver.HmiGear < GearPosition.D)

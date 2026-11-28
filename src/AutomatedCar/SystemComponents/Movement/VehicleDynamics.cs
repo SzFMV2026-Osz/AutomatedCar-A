@@ -35,6 +35,18 @@ namespace AutomatedCar.SystemComponents.Movement
             return this.Speed;
         }
 
+        /// <summary>Gets the brake pedal position that slows the car down at most by the given deceleration at the current speed,
+        /// taking the rolling resistance and the air drag into account too.</summary>
+        /// <param name="deceleration">Wanted deceleration in m/s^2.</param>
+        /// <returns>Brake pedal position [0..100], rounded down.</returns>
+        public int GetBrakePedalFor(double deceleration)
+        {
+            double resistance = this.RollingResistance + (this.AirDrag * this.Speed * this.Speed);
+            double brakeForce = (deceleration * this.Mass) - resistance;
+            double pedal = brakeForce / this.BrakeForceMax * DriverInput.PedalMax;
+            return (int)Math.Floor(Math.Clamp(pedal, 0, DriverInput.PedalMax));
+        }
+
         /// <summary>Gets the rpm of the wheels at the current speed.</summary>
         /// <returns>Wheel rpm, negative when going backwards.</returns>
         public double GetWheelRpm()

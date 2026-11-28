@@ -22,6 +22,11 @@ namespace AutomatedCar.SystemComponents.Movement.Interfaces
         /// <param name="input">Its input, or null.</param>
         void SetAssistInput(InputSource source, DriverInput input);
 
+        /// <summary>Gets the brake pedal position that slows the car down at most by the given deceleration at the current speed.</summary>
+        /// <param name="deceleration">Wanted deceleration in m/s^2.</param>
+        /// <returns>Brake pedal position [0..100].</returns>
+        int GetBrakePedalFor(double deceleration);
+
         /// <summary>Steps the requested gear position forward on the P-R-N-D sequence.</summary>
         void ShiftUp();
 
