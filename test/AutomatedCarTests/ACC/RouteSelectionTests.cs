@@ -2,6 +2,7 @@ namespace AutomatedCarTests.ACC
 {
     using System;
     using AutomatedCar;
+    using AutomatedCar.ACC;
     using Xunit;
 
     public class RouteSelectionTests
