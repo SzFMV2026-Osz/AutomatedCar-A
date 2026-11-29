@@ -62,7 +62,7 @@ namespace AutomatedCar
 
             world.PopulateFromJSON($"AutomatedCar.Assets.{mapName}.json");
 
-            this.AddControlledCarsTo(world, mapName);
+            this.AddControlledCarsTo(world, ControlledCarStarts.ContainsKey(routesName) ? routesName : mapName);
 
             //this.AddNpcsTo(world, mapName);
             this.AddNpcsTo(world, routesName);
@@ -107,6 +107,8 @@ namespace AutomatedCar
             controlledCar.RotationPoint = new System.Drawing.Point(54, 120);
             controlledCar.Rotation = rotation;
 
+            // every controlled car gets its own ACC on its own bus
+            AccComponent.AttachTo(controlledCar);
             controlledCar.Start();
 
             return controlledCar;
