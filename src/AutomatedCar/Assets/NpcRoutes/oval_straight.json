@@ -1,0 +1,18 @@
+{
+  "map": "oval",
+  "npcs": [
+    {
+      "id": "oval_straight_van",
+      "kind": "Car",
+      "sprite": "car_3_black.png",
+      "loop": false,
+      "waypoints": [
+        { "x": 4450, "y": 760, "speed": 50, "accel": 2, "wait": 15 },
+        { "x": 10500, "y": 760, "speed": 30, "accel": 2 },
+        { "x": 14000, "y": 760, "speed": 60, "accel": 2 },
+        { "x": 18500, "y": 760, "speed": 0, "accel": 4 },
+        { "x": 21000, "y": 760, "speed": 0 }
+      ]
+    }
+  ]
+}

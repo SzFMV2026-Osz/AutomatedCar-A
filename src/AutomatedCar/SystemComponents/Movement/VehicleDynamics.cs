@@ -1,11 +1,10 @@
 namespace AutomatedCar.SystemComponents.Movement
 {
     using System;
+    using AutomatedCar.SystemComponents.Movement.Interfaces;
 
-    public class VehicleDynamics
+    public class VehicleDynamics : IVehicleDynamics
     {
-        public const double PixelsPerMeter = 50;
-
         public double Mass { get; set; } = 1500; // kg
 
         /// <summary>Gets or sets the constant resistance force (rolling resistance and drivetrain losses) in N.</summary>
@@ -36,11 +35,23 @@ namespace AutomatedCar.SystemComponents.Movement
             return this.Speed;
         }
 
+        /// <summary>Gets the brake pedal position that slows the car down at most by the given deceleration at the current speed,
+        /// taking the rolling resistance and the air drag into account too.</summary>
+        /// <param name="deceleration">Wanted deceleration in m/s^2.</param>
+        /// <returns>Brake pedal position [0..100], rounded down.</returns>
+        public int GetBrakePedalFor(double deceleration)
+        {
+            double resistance = this.RollingResistance + (this.AirDrag * this.Speed * this.Speed);
+            double brakeForce = (deceleration * this.Mass) - resistance;
+            double pedal = brakeForce / this.BrakeForceMax * DriverInput.PedalMax;
+            return (int)Math.Floor(Math.Clamp(pedal, 0, DriverInput.PedalMax));
+        }
+
         /// <summary>Gets the rpm of the wheels at the current speed.</summary>
         /// <returns>Wheel rpm, negative when going backwards.</returns>
         public double GetWheelRpm()
         {
-            return this.Speed / (2 * Math.PI * ElectricMotor.WheelRadius) * 60;
+            return this.Speed / (2 * Math.PI * PhysicsConstants.WheelRadius) * 60;
         }
 
         /// <summary>Calculates the movement of the car on the screen. Rotation 0 means the car faces up.</summary>
@@ -52,8 +63,8 @@ namespace AutomatedCar.SystemComponents.Movement
         public MotionVector CalculateMotion(double speed, double yawRate, double heading, double dt)
         {
             double deltaRotation = yawRate * dt;
-            double averageHeading = (heading + (deltaRotation / 2)) * Math.PI / 180;
-            double distance = speed * dt * PixelsPerMeter;
+            double averageHeading = PhysicsConstants.ToRadians(heading + (deltaRotation / 2));
+            double distance = speed * dt * PhysicsConstants.PixelsPerMeter;
 
             return new MotionVector(
                 distance * Math.Sin(averageHeading),
