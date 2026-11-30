@@ -8,11 +8,13 @@ namespace AutomatedCar.ViewModels
     public class DashboardViewModel : ViewModelBase
     {
         public CarViewModel ControlledCar { get; set; }
+        public IReadOnlyCollisionWarningPacket CollisionWarning { get; set; }
         bool isWarningVisible;
 
         public DashboardViewModel(AutomatedCar controlledCar)
         {
             this.ControlledCar = new CarViewModel(controlledCar);
+            this.CollisionWarning = controlledCar.VirtualFunctionBus.CollisionWarningPacket;
 
             IReadOnlyPowertrainPacket packet = controlledCar.VirtualFunctionBus.PowertrainPacket;
             if(packet != null)
