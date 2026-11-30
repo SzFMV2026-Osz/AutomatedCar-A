@@ -1,4 +1,4 @@
-﻿namespace AutomatedCar.Models
+namespace AutomatedCar.Models
 {
     using System;
     using System.Collections.Generic;
@@ -282,7 +282,7 @@
         private bool DetermineCollidablity(string type)
         {
             List<string> collideables = new List<string> { "boundary", "garage", "parking_bollard",
-                "roadsign_parking_right", "roadsign_priority_stop", "roadsign_speed_40", "roadsign_speed_50", "roadsign_speed_60", "tree" };
+                "roadsign_parking_right", "roadsign_priority_stop", "roadsign_speed_40", "roadsign_speed_50", "roadsign_speed_60", "tree", "man", "woman" };
             bool result = false;
             if (collideables.Contains(type))
             {
@@ -320,6 +320,10 @@
                     break;
                 case "tree":
                     result = WorldObjectType.Tree;
+                    break;
+                case "man":
+                case "woman":
+                    result = WorldObjectType.Pedestrian;
                     break;
                 default:
                     result = WorldObjectType.Other;

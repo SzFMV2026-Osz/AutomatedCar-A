@@ -51,6 +51,16 @@ namespace AutomatedCar.SystemComponents.EmergencyBraking
         public override void Process()
         {
             Obstacle obstacle = this.obstacleSensor.GetNearestObstacle();
+
+            // Keep the car stationary once an obstacle has caused a full AEB stop.
+            // Without this, driver throttle would make it creep forward between cycles.
+            if (this.IsBraking && obstacle != null && this.movementController.Speed <= 0.01 &&
+                obstacle.Distance <= StopMargin + 1)
+            {
+                this.movementController.SetAssistInput(InputSource.AEB, new DriverInput { Brake = DriverInput.PedalMax });
+                return;
+            }
+
             if (obstacle == null || obstacle.ClosingSpeed <= 0 || this.movementController.Speed <= 0)
             {
                 this.Release();
