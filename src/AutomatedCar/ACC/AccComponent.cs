@@ -3,6 +3,7 @@
     using System;
     using AutomatedCar.SystemComponents;
     using AutomatedCar.SystemComponents.Movement;
+    using AutomatedCar.SystemComponents.EmergencyBraking;
 
     public sealed class AccComponent : SystemComponent
     {
@@ -47,7 +48,11 @@
 
             return new AccComponent(
                 car.VirtualFunctionBus,
-                new WorldAccInputSource(car),
+                new WorldAccInputSource(
+                    car,
+                    () => Models.World.Instance.WorldObjects,
+                    () => car.EmergencyBrake != null && car.EmergencyBrake.IsBraking,
+                    () => null),
                 new KeyboardAccCommandSource(() => WorldAccInputSource.IsSelected(car)),
                 input => car.MovementController.SetAssistInput(InputSource.ACC, input));
         }
