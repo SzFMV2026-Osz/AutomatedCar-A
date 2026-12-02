@@ -21,6 +21,9 @@
             Width="{Binding ElementName=panel, Path=Bounds.Width}"
             Height="{Binding ElementName=panel, Path=Bounds.Height}" />
         <views:DashboardView Grid.Column="1" HorizontalAlignment="Right" Height="{Binding ElementName=panel, Path=Bounds.Height}"/>
+        <Border Name="collisionOverlay" Grid.ColumnSpan="2" Background="#CC000000" IsVisible="False">
+            <Image Name="collisionImage" Stretch="Uniform" Margin="40"/>
+        </Border>
     </Grid>
 
 </Window>
