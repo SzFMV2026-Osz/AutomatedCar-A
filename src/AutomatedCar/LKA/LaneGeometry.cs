@@ -9,7 +9,7 @@ namespace AutomatedCar.LKA
     public static class LaneGeometry
     {
         public const double LaneWidth = 165;
-        public const double PixelsPerMeter = VehicleDynamics.PixelsPerMeter;
+        public const double PixelsPerMeter = PhysicsConstants.PixelsPerMeter;
 
         private const double SameMarkingTolerance = 20;
         private const double LaneWidthTolerance = 45;

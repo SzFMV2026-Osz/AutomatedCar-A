@@ -18,6 +18,7 @@ namespace AutomatedCar
     using System;
     using System.Collections;
     using AutomatedCar.Npc.Routing;
+    using AutomatedCar.ACC;
 
     public class App : Application
     {
@@ -26,6 +27,7 @@ namespace AutomatedCar
         private static readonly Dictionary<string, (int X, int Y, int Rotation, string Filename)[]> ControlledCarStarts = new Dictionary<string, (int X, int Y, int Rotation, string Filename)[]>
         {
             ["test_world"] = new[] { (480, 1425, 0, "car_1_white.png"), (4250, 1420, -90, "car_1_red.png") },
+            //mogotte indulni ["oval"] = new[] { (4000, 760, 90, "car_1_white.png"), (12000, 14240, 270, "car_1_red.png") },
             ["oval"] = new[] { (555, 6400, 0, "car_1_white.png"), (12000, 14240, 270, "car_1_red.png") },
         };
 
@@ -51,15 +53,19 @@ namespace AutomatedCar
         public World CreateWorld()
         {
             var world = World.Instance;
-            string mapName = MapSelection.Resolve(Environment.GetCommandLineArgs().Skip(1).ToList());
-
+            //string mapName = MapSelection.Resolve(Environment.GetCommandLineArgs().Skip(1).ToList());
+            var args = Environment.GetCommandLineArgs().Skip(1).ToList();
+            string mapName = MapSelection.Resolve(args);
+            // --routes oval_acc loads Assets/NpcRoutes/oval_acc.json instead of the map's own route file
+            string routesName = RouteSelection.Resolve(args, mapName);
             // this.AddDummyCircleTo(world);
 
             world.PopulateFromJSON($"AutomatedCar.Assets.{mapName}.json");
 
-            this.AddControlledCarsTo(world, mapName);
+            this.AddControlledCarsTo(world, ControlledCarStarts.ContainsKey(routesName) ? routesName : mapName);
 
-            this.AddNpcsTo(world, mapName);
+            //this.AddNpcsTo(world, mapName);
+            this.AddNpcsTo(world, routesName);
 
             return world;
         }
@@ -101,6 +107,8 @@ namespace AutomatedCar
             controlledCar.RotationPoint = new System.Drawing.Point(54, 120);
             controlledCar.Rotation = rotation;
 
+            // every controlled car gets its own ACC on its own bus
+            AccComponent.AttachTo(controlledCar);
             controlledCar.Start();
 
             return controlledCar;

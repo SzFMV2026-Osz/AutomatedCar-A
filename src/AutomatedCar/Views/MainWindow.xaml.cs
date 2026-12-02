@@ -84,6 +84,18 @@ namespace AutomatedCar.Views
                 Keyboard.Keys.Remove(Key.F1);
             }
 
+            if (Keyboard.IsKeyDown(Key.F5))
+            {
+                viewModel.NextControlledCar();
+                Keyboard.Keys.Remove(Key.F5);
+            }
+
+            if (Keyboard.IsKeyDown(Key.F6))
+            {
+                viewModel.PrevControlledCar();
+                Keyboard.Keys.Remove(Key.F6);
+            }
+
             var scrollViewer = this.Get<CourseDisplayView>("courseDisplay").Get<ScrollViewer>("scrollViewer");
             viewModel.CourseDisplay.FocusCar(scrollViewer);
         }
