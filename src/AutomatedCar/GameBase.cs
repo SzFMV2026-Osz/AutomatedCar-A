@@ -15,6 +15,8 @@ namespace AutomatedCar
             this.timer.Tick += delegate { this.DoTick(); };
         }
 
+        public static bool Paused { get; set; }
+
         public long CurrentTick { get; private set; }
 
         public void Start() => this.timer.IsEnabled = true;
@@ -25,6 +27,11 @@ namespace AutomatedCar
 
         private void DoTick()
         {
+            if (Paused)
+            {
+                return;
+            }
+
             this.Tick();
             this.CurrentTick++;
         }
