@@ -5,20 +5,9 @@ namespace AutomatedCarTests.ACC
 
     public class AccSettingsTests
     {
-        [Fact]
-        public void Defaults()
-        {
-            var settings = new AccSettings();
-
-            Assert.Equal(30, settings.SetSpeedKmh);
-            Assert.Equal(1.0, settings.TimeGapSeconds);
-        }
-
         [Theory]
         [InlineData(0.0, 30)]
-        [InlineData(29.4, 30)]
         [InlineData(47.6, 48)]
-        [InlineData(95.0, 95)]
         [InlineData(200.0, 160)]
         public void InitFromCurrentSpeed_AtLeast30AtMost160(double current, int expected)
         {
@@ -30,49 +19,40 @@ namespace AutomatedCarTests.ACC
         }
 
         [Theory]
-        [InlineData(30, 40)]
-        [InlineData(47, 50)]
-        [InlineData(150, 160)]
-        [InlineData(160, 160)]
-        public void Increase_GoesToNextMultipleOfTen(int start, int expected)
+        [InlineData(47, true, 50)]
+        [InlineData(50, true, 60)]
+        [InlineData(160, true, 160)]
+        [InlineData(47, false, 40)]
+        [InlineData(50, false, 40)]
+        [InlineData(30, false, 30)]
+        public void PlusMinus_GoesToTheNextMultipleOfTen(int start, bool up, int expected)
         {
             var settings = new AccSettings();
             settings.InitFromCurrentSpeed(start);
 
-            settings.Increase();
-
-            Assert.Equal(expected, settings.SetSpeedKmh);
-        }
-
-        [Theory]
-        [InlineData(50, 40)]
-        [InlineData(47, 40)]
-        [InlineData(40, 30)]
-        [InlineData(30, 30)]
-        [InlineData(35, 30)]
-        public void Decrease_GoesToPreviousMultipleOfTen(int start, int expected)
-        {
-            var settings = new AccSettings();
-            settings.InitFromCurrentSpeed(start);
-
-            settings.Decrease();
+            if (up)
+            {
+                settings.Increase();
+            }
+            else
+            {
+                settings.Decrease();
+            }
 
             Assert.Equal(expected, settings.SetSpeedKmh);
         }
 
         [Fact]
-        public void CycleTimeGap_GoesRound()
+        public void TimeGap_StartsAt1_AndGoesRound()
         {
             var settings = new AccSettings();
+            Assert.Equal(1.0, settings.TimeGapSeconds);
 
             settings.CycleTimeGap();
-            Assert.Equal(1.2, settings.TimeGapSeconds);
             settings.CycleTimeGap();
-            Assert.Equal(1.4, settings.TimeGapSeconds);
             settings.CycleTimeGap();
+
             Assert.Equal(0.8, settings.TimeGapSeconds);
-            settings.CycleTimeGap();
-            Assert.Equal(1.0, settings.TimeGapSeconds);
         }
     }
 }

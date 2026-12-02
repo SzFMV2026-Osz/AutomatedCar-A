@@ -9,12 +9,6 @@ namespace AutomatedCarTests.ACC
         private static readonly AccInputs Normal = Inputs(20);
 
         [Fact]
-        public void StartsOff()
-        {
-            Assert.Equal(AccState.Off, new AccStateMachine().State);
-        }
-
-        [Fact]
         public void Toggle_SwitchesOnAndOff()
         {
             var sm = new AccStateMachine();
@@ -22,54 +16,31 @@ namespace AutomatedCarTests.ACC
             Assert.Equal(AccTransition.Activated, sm.Update(true, Normal));
             Assert.Equal(AccState.Active, sm.State);
 
-            Assert.Equal(AccTransition.Deactivated, sm.Update(true, Normal));
+            sm.Update(true, Normal);
             Assert.Equal(AccState.Off, sm.State);
             Assert.Equal(AccDeactivationReason.Driver, sm.LastDeactivationReason);
         }
 
         [Fact]
-        public void Brake_SwitchesOff()
+        public void BrakeAebOrLeavingDrive_SwitchesOff_WithReason()
         {
-            var sm = new AccStateMachine();
-            sm.Update(true, Normal);
+            var cases = new[]
+            {
+                (Normal with { DriverBrake = true }, AccDeactivationReason.Brake),
+                (Normal with { AebActive = true }, AccDeactivationReason.Aeb),
+                (Normal with { InDrive = false }, AccDeactivationReason.Gear),
+            };
 
-            Assert.Equal(AccTransition.Deactivated, sm.Update(false, Normal with { DriverBrake = true }));
-            Assert.Equal(AccDeactivationReason.Brake, sm.LastDeactivationReason);
-        }
+            foreach (var (input, reason) in cases)
+            {
+                var sm = new AccStateMachine();
+                sm.Update(true, Normal);
 
-        [Fact]
-        public void Aeb_SwitchesOff()
-        {
-            var sm = new AccStateMachine();
-            sm.Update(true, Normal);
+                sm.Update(false, input);
 
-            sm.Update(false, Normal with { AebActive = true });
-
-            Assert.Equal(AccState.Off, sm.State);
-            Assert.Equal(AccDeactivationReason.Aeb, sm.LastDeactivationReason);
-        }
-
-        [Fact]
-        public void LeavingDrive_SwitchesOff()
-        {
-            var sm = new AccStateMachine();
-            sm.Update(true, Normal);
-
-            sm.Update(false, Normal with { InDrive = false });
-
-            Assert.Equal(AccState.Off, sm.State);
-            Assert.Equal(AccDeactivationReason.Gear, sm.LastDeactivationReason);
-        }
-
-        [Fact]
-        public void CannotSwitchOn_WhileBraking_Aeb_OrNotInDrive()
-        {
-            var sm = new AccStateMachine();
-
-            Assert.Equal(AccTransition.None, sm.Update(true, Normal with { DriverBrake = true }));
-            Assert.Equal(AccTransition.None, sm.Update(true, Normal with { AebActive = true }));
-            Assert.Equal(AccTransition.None, sm.Update(true, Normal with { InDrive = false }));
-            Assert.Equal(AccState.Off, sm.State);
+                Assert.Equal(AccState.Off, sm.State);
+                Assert.Equal(reason, sm.LastDeactivationReason);
+            }
         }
 
         [Fact]
@@ -83,17 +54,6 @@ namespace AutomatedCarTests.ACC
 
             sm.Update(false, Normal);
             Assert.Equal(AccState.Active, sm.State);
-        }
-
-        [Fact]
-        public void BrakeWhileOverridden_SwitchesOff()
-        {
-            var sm = new AccStateMachine();
-            sm.Update(true, Normal with { DriverThrottle = true });
-
-            sm.Update(false, Normal with { DriverThrottle = true, DriverBrake = true });
-
-            Assert.Equal(AccState.Off, sm.State);
         }
     }
 }

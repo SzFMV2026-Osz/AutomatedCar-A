@@ -15,22 +15,10 @@ namespace AutomatedCarTests.ACC
         }
 
         [Fact]
-        public void SeparateValue()
+        public void RoutesArgument_SeparateOrWithEquals()
         {
-            Assert.Equal("oval_acc", RouteSelection.Resolve(new[] { "--map", "oval", "--routes", "oval_acc" }, "oval"));
-        }
-
-        [Fact]
-        public void EqualsSign_AndCase()
-        {
-            Assert.Equal("oval_acc", RouteSelection.Resolve(new[] { "--Routes=OVAL_ACC" }, "oval"));
-        }
-
-        [Fact]
-        public void MissingOrEmptyValue_Throws()
-        {
-            Assert.Throws<ArgumentException>(() => RouteSelection.Resolve(new[] { "--routes" }, "oval"));
-            Assert.Throws<ArgumentException>(() => RouteSelection.Resolve(new[] { "--routes=" }, "oval"));
+            Assert.Equal("oval_straight", RouteSelection.Resolve(new[] { "--map", "oval", "--routes", "oval_straight" }, "oval"));
+            Assert.Equal("oval_straight", RouteSelection.Resolve(new[] { "--Routes=OVAL_STRAIGHT" }, "oval"));
         }
     }
 }

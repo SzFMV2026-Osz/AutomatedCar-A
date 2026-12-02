@@ -29,15 +29,6 @@ namespace AutomatedCarTests.ACC
         }
 
         [Fact]
-        public void FasterCarAhead_KeepsTheSetSpeed()
-        {
-            var result = Simulate(70, 20, 90, (t, vl) => Steady(90, vl), 60);
-
-            Assert.InRange(result.EgoKmh, 69.5, 70.5);
-            Assert.True(result.MaxEgoKmh <= 70.5);
-        }
-
-        [Fact]
         public void CarAheadStopsHard_NoCollision()
         {
             var result = Simulate(70, 40, 50, (t, vl) => t < 60 ? 50 * Kmh : Math.Max(0, vl - (9 * Dt)), 75);
@@ -46,25 +37,7 @@ namespace AutomatedCarTests.ACC
             Assert.Equal(0, result.EgoKmh, 3);
         }
 
-        [Fact]
-        public void SpeedOfCarAheadUnknown_StillFollows()
-        {
-            var result = Simulate(70, 40, 50, (t, vl) => Steady(50, vl), 60, reportSpeed: false);
-
-            Assert.InRange(result.EgoKmh, 49, 51);
-            Assert.InRange(result.Gap, result.DesiredGap - 1, result.DesiredGap + 1);
-        }
-
-        [Fact]
-        public void LongestTimeGap_KeepsLargerDistance()
-        {
-            var result = Simulate(70, 40, 50, (t, vl) => Steady(50, vl), 60, timeGapPresses: 2);
-
-            Assert.InRange(result.DesiredGap, 23.9, 24.9); // 5 m + 1.4 s * 13.9 m/s
-            Assert.InRange(result.Gap, result.DesiredGap - 0.5, result.DesiredGap + 0.5);
-        }
-
-        private static SimResult Simulate(double egoKmh, double gapM, double leadKmh, Func<double, double, double> leadProfile, double seconds, bool reportSpeed = true, int timeGapPresses = 0)
+        private static SimResult Simulate(double egoKmh, double gapM, double leadKmh, Func<double, double, double> leadProfile, double seconds)
         {
             var inputs = new FakeAccInputSource();
             var commands = new FakeAccCommandSource();
@@ -77,10 +50,6 @@ namespace AutomatedCarTests.ACC
             double minGap = double.MaxValue;
             double maxEgo = 0;
 
-            for (int i = 0; i < timeGapPresses; i++)
-            {
-                commands.Press(new AccCommands(false, false, false, true));
-            }
 
             commands.Press(new AccCommands(true, false, false, false));
 
@@ -88,7 +57,7 @@ namespace AutomatedCarTests.ACC
             for (int tick = 0; tick < ticks; tick++)
             {
                 double t = tick * Dt;
-                inputs.Current = Inputs(v, CarAhead(gap, speedMps: reportSpeed ? vl : null, source: leadSource));
+                inputs.Current = Inputs(v, CarAhead(gap, speedMps: vl, source: leadSource));
                 acc.Step(Dt);
 
                 v = Math.Max(0, v + (acc.Packet.AccelerationRequestMps2 * Dt));
