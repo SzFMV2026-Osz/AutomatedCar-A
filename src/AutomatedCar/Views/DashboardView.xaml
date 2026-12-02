@@ -27,6 +27,12 @@
                     <DataTemplate DataType="{x:Type viewmodels:CarViewModel}">
                         <StackPanel>
                             <TextBlock Text="F1: Help"/>
+                            <Border Background="#FFFFC107" Padding="8" Margin="0,8,0,0" IsVisible="{Binding $parent[UserControl].DataContext.CollisionWarning.IsWarningVisible}">
+                                <TextBlock Text="FIGYELEM: Ütközésveszély – fékezzen!" Foreground="Black" FontWeight="Bold" TextWrapping="Wrap"/>
+                            </Border>
+                            <Border Background="#FFD32F2F" Padding="8" Margin="0,8,0,0" IsVisible="{Binding $parent[UserControl].DataContext.CollisionWarning.IsEmergencyBraking}">
+                                <TextBlock Text="VÉSZFÉKEZÉS: Az automatikus fékezés aktív." Foreground="White" FontWeight="Bold" TextWrapping="Wrap"/>
+                            </Border>
                             <Grid ColumnDefinitions="2*,2*" RowDefinitions="50,15">
                                 <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Car.VirtualFunctionBus.PowertrainPacket.Rpm}" FontSize="40" TextAlignment="Center"/>
                                 <TextBlock Grid.Row="1" Grid.Column="0" TextAlignment="Center">rpm</TextBlock>
@@ -147,6 +153,7 @@
                                 <TextBlock Grid.Row="5" Grid.Column="0">Distance Y:</TextBlock>
                                 <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Car.VirtualFunctionBus.DummyPacket.DistanceY}"/>
                             </Grid>
+							<TextBlock Text="Figyelem: 70 km/h felett az AEB nem tud minden helyzetet kezelni!" Foreground="#FF5252" FontWeight="Bold" TextWrapping="Wrap" Margin="0,12,0,0" IsVisible="{Binding $parent[UserControl].DataContext.IsWarningVisible}"/>
                         </StackPanel>
                     </DataTemplate>
                 </ContentControl.ContentTemplate>
