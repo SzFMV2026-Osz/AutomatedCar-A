@@ -21,7 +21,10 @@ namespace AutomatedCar.Models
             this.radar = new Radar(this.virtualFunctionBus, new Triangle(60,200*50,this.Rotation, new Point(this.X,this.Y)), this);
             this.camera = new Camera(this.VirtualFunctionBus, new Triangle(60, 80*50, this.Rotation, new Point(this.X, this.Y)),this);
             this.collisionDetector = new CollisionDetector(this.virtualFunctionBus,this);
+            this.LaneKeeping = new LKA.LaneKeepingAssistant(this.virtualFunctionBus, this);
         }
+
+        public LKA.LaneKeepingAssistant LaneKeeping { get; }
 
         public VirtualFunctionBus VirtualFunctionBus { get => this.virtualFunctionBus; }
 
