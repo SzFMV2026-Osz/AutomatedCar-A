@@ -17,6 +17,8 @@ namespace AutomatedCar.SystemComponents
         public IReadOnlyAccPacket AccPacket { get; set; }
 
         public IReadOnlyCollisionWarningPacket CollisionWarningPacket { get; set; }
+        public AutomatedCar.LKA.IReadOnlyLkaPacket LkaPacket { get; set; }
+
         public void RegisterComponent(SystemComponent component)
         {
             this.components.Add(component);
