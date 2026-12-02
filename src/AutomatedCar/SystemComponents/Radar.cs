@@ -1,4 +1,4 @@
-﻿namespace AutomatedCar.SystemComponents
+namespace AutomatedCar.SystemComponents
 {
     using Avalonia;
     using AutomatedCar.Models;
@@ -8,6 +8,7 @@
     using System.Text;
     using System.Threading.Tasks;
     using AutomatedCar.SystemComponents.Packets;
+    using AutomatedCar.SystemComponents.EmergencyBraking;
 
     public class Radar : SystemComponent
     {
@@ -15,7 +16,7 @@
 
         private readonly AutomatedCar car;
 
-        private Dictionary<WorldObject, double> previousLateralOffsets = new Dictionary<WorldObject, double>();
+        public List<CollisionThreat> CollisionThreats { get; } = new List<CollisionThreat>();
         public Triangle triangle { get; set; }
         public List<WorldObject> AllObjects { get; set; }
         public RadarPacket RadarPacket { get; set; }
@@ -64,36 +65,38 @@
 
         private void FindInLaneObjects()
         {
-            var lateralOffsets = new Dictionary<WorldObject, double>();
-            double nearestForward = double.MaxValue;
             this.RadarPacket.NearestInLane = null;
-            this.RadarPacket.AebRelevantObjects = new List<WorldObject>();
+            this.RadarPacket.AebRelevantObjects.Clear();
+            this.CollisionThreats.Clear();
 
             double rotation = this.car.Rotation * Math.PI / 180.0;
-            foreach (WorldObject wb in this.RadarPacket.RelevantObjects)
+            double nearestForward = double.MaxValue;
+            // At standstill, retain imminent obstacles so the AEB can keep the car stopped.
+            double speed = Math.Max(0.5, this.car.MovementController.Speed);
+
+            foreach (WorldObject candidate in this.RadarPacket.RelevantObjects)
             {
-                double dx = wb.X - this.car.X;
-                double dy = wb.Y - this.car.Y;
+                double dx = candidate.X - this.car.X;
+                double dy = candidate.Y - this.car.Y;
                 double lateralOffset = Math.Abs((dx * Math.Cos(rotation)) + (dy * Math.Sin(rotation)));
                 double forward = (dx * Math.Sin(rotation)) - (dy * Math.Cos(rotation));
-                bool inLane = lateralOffset <= LaneHalfWidth;
 
-                if (inLane && forward < nearestForward)
+                // Keep the lane candidate for ACC, but never select an object behind the car.
+                if (forward > 0 && lateralOffset <= LaneHalfWidth && forward < nearestForward)
                 {
-                    this.RadarPacket.NearestInLane = wb;
+                    this.RadarPacket.NearestInLane = candidate;
                     nearestForward = forward;
                 }
 
-                bool approaching = this.previousLateralOffsets.TryGetValue(wb, out double previous) && lateralOffset < previous;
-                if (inLane || approaching)
+                // AEB uses the projected collision footprints rather than distance to
+                // the object's centre or a misleading shrinking lateral offset.
+                CollisionThreat threat = CollisionThreatDetector.Assess(this.car, candidate, speed);
+                if (threat != null)
                 {
-                    this.RadarPacket.AebRelevantObjects.Add(wb);
+                    this.CollisionThreats.Add(threat);
+                    this.RadarPacket.AebRelevantObjects.Add(candidate);
                 }
-
-                lateralOffsets[wb] = lateralOffset;
             }
-
-            this.previousLateralOffsets = lateralOffsets;
         }
 
         private double DistanceFromRadar(WorldObject worldObject)

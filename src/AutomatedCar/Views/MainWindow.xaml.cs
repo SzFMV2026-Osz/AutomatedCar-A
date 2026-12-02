@@ -1,5 +1,6 @@
 namespace AutomatedCar.Views
 {
+    using System.Linq;
     using AutomatedCar.ViewModels;
     using Avalonia.Controls;
     using Avalonia.Input;
@@ -15,14 +16,7 @@ namespace AutomatedCar.Views
         protected override void OnOpened(System.EventArgs e)
         {
             base.OnOpened(e);
-            AutomatedCar.Models.World.Instance.ControlledCar.collisionDetector.Collision += (sender, worldObject) =>
-                new Window
-                {
-                    Title = "Collision",
-                    Width = 300,
-                    Height = 100,
-                    Content = new TextBlock { Text = "Collision with: " + worldObject.Filename, Margin = new Avalonia.Thickness(20) },
-                }.Show(this);
+            AutomatedCar.Models.World.Instance.ControlledCar.collisionDetector.Collision += (sender, worldObject) => this.ShowCollision(worldObject);
         }
 
         protected override void OnKeyDown(KeyEventArgs e)
@@ -42,6 +36,11 @@ namespace AutomatedCar.Views
             if (isNewKeyPress && e.Key == Key.A)
             {
                 viewModel.CourseDisplay.ShiftDown();
+            }
+
+            if (isNewKeyPress && e.Key == Key.L)
+            {
+                AutomatedCar.Models.World.Instance.ControlledCar.LaneKeeping.Toggle();
             }
 
             if (Keyboard.IsKeyDown(Key.PageUp))
@@ -85,6 +84,18 @@ namespace AutomatedCar.Views
                 Keyboard.Keys.Remove(Key.F1);
             }
 
+            if (Keyboard.IsKeyDown(Key.F5))
+            {
+                viewModel.NextControlledCar();
+                Keyboard.Keys.Remove(Key.F5);
+            }
+
+            if (Keyboard.IsKeyDown(Key.F6))
+            {
+                viewModel.PrevControlledCar();
+                Keyboard.Keys.Remove(Key.F6);
+            }
+
             var scrollViewer = this.Get<CourseDisplayView>("courseDisplay").Get<ScrollViewer>("scrollViewer");
             viewModel.CourseDisplay.FocusCar(scrollViewer);
         }
@@ -93,6 +104,25 @@ namespace AutomatedCar.Views
         {
             Keyboard.Keys.Remove(e.Key);
             base.OnKeyUp(e);
+        }
+
+        private void ShowCollision(AutomatedCar.Models.WorldObject worldObject)
+        {
+            string folder = worldObject.WorldObjectType.ToString().ToLowerInvariant();
+            var photos = Avalonia.Platform.AssetLoader.GetAssets(new System.Uri($"avares://AutomatedCar/Assets/Collision/{folder}/"), null).ToList();
+            var overlay = this.Get<Border>("collisionOverlay");
+            this.Get<Image>("collisionImage").Source = photos.Count == 0
+                ? null
+                : new Avalonia.Media.Imaging.Bitmap(Avalonia.Platform.AssetLoader.Open(photos[System.Random.Shared.Next(photos.Count)]));
+            overlay.IsVisible = true;
+            GameBase.Paused = true;
+            Avalonia.Threading.DispatcherTimer.RunOnce(
+                () =>
+                {
+                    GameBase.Paused = false;
+                    overlay.IsVisible = false;
+                },
+                System.TimeSpan.FromSeconds(1));
         }
 
         private void InitializeComponent()

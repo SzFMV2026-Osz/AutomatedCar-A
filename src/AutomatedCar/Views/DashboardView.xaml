@@ -27,6 +27,12 @@
                     <DataTemplate DataType="{x:Type viewmodels:CarViewModel}">
                         <StackPanel>
                             <TextBlock Text="F1: Help"/>
+                            <Border Background="#FFFFC107" Padding="8" Margin="0,8,0,0" IsVisible="{Binding $parent[UserControl].DataContext.CollisionWarning.IsWarningVisible}">
+                                <TextBlock Text="FIGYELEM: Ütközésveszély – fékezzen!" Foreground="Black" FontWeight="Bold" TextWrapping="Wrap"/>
+                            </Border>
+                            <Border Background="#FFD32F2F" Padding="8" Margin="0,8,0,0" IsVisible="{Binding $parent[UserControl].DataContext.CollisionWarning.IsEmergencyBraking}">
+                                <TextBlock Text="VÉSZFÉKEZÉS: Az automatikus fékezés aktív." Foreground="White" FontWeight="Bold" TextWrapping="Wrap"/>
+                            </Border>
                             <Grid ColumnDefinitions="2*,2*" RowDefinitions="50,15">
                                 <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Car.VirtualFunctionBus.PowertrainPacket.Rpm}" FontSize="40" TextAlignment="Center"/>
                                 <TextBlock Grid.Row="1" Grid.Column="0" TextAlignment="Center">rpm</TextBlock>
@@ -44,6 +50,15 @@
                                 <TextBlock Grid.Row="1" Grid.Column="1" Text="Gear" TextAlignment="Center"/>
                             </Grid>
                             <Separator Height="15"></Separator>
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Border Background="{Binding Car.VirtualFunctionBus.LkaPacket.Color}" CornerRadius="3" Padding="4" HorizontalAlignment="Left">
+                                <TextBlock Text="{Binding Car.VirtualFunctionBus.LkaPacket.State, StringFormat='LKA: {0}'}" Foreground="Black"/>
+                            </Border>
+                            <Border Background="{Binding Car.VirtualFunctionBus.LkaPacket.ReadyColor}" CornerRadius="3" Padding="4">
+                                <TextBlock Text="{Binding Car.VirtualFunctionBus.LkaPacket.ReadyText}" Foreground="Black"/>
+                            </Border>
+                            </StackPanel>
+                            <Separator Height="15"></Separator>
                             <TextBlock Text="Throttle"/>
                             <ProgressBar Value="{Binding Car.VirtualFunctionBus.PowertrainPacket.Throttle}"></ProgressBar>
                             <TextBlock Text="Brake"/>
@@ -56,6 +71,74 @@
                                     <RotateTransform Angle="{Binding Car.VirtualFunctionBus.PowertrainPacket.WheelAngle}"/>
                                 </Image.RenderTransform>
                             </Image>
+							<Separator Height="12"></Separator>
+							<!-- ACC -->
+							<Border Background="#303030" CornerRadius="6" Padding="8,6">
+								<StackPanel Spacing="6">
+									<Grid ColumnDefinitions="*,Auto">
+										<StackPanel Grid.Column="0">
+											<TextBlock Text="ACC" FontSize="16" FontWeight="Bold"/>
+											<TextBlock FontSize="11" Foreground="#BDBDBD"
+                                                       Text="{Binding Car.VirtualFunctionBus.AccPacket.DeactivationReason, Converter={x:Static visualization:AccReasonConverter.Instance}}"/>
+										</StackPanel>
+										<Border Grid.Column="1" CornerRadius="4" Padding="10,3" VerticalAlignment="Top"
+                                                Background="{Binding Car.VirtualFunctionBus.AccPacket.State, Converter={x:Static visualization:AccStateBrushConverter.Instance}}">
+											<TextBlock FontWeight="Bold"
+                                                       Text="{Binding Car.VirtualFunctionBus.AccPacket.State, Converter={x:Static visualization:AccStateTextConverter.Instance}}"/>
+										</Border>
+									</Grid>
+
+									<Grid ColumnDefinitions="*,*,*" RowDefinitions="34,Auto">
+										<TextBlock Grid.Row="0" Grid.Column="0" FontSize="26" TextAlignment="Center" VerticalAlignment="Bottom"
+                                                   Text="{Binding Car.VirtualFunctionBus.AccPacket.SetSpeedKmh}"/>
+										<TextBlock Grid.Row="1" Grid.Column="0" FontSize="11" TextAlignment="Center" Text="set km/h"/>
+
+										<StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="3"
+                                                    HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,4">
+											<Border Width="8" Height="8" VerticalAlignment="Bottom"
+                                                    Background="{Binding Car.VirtualFunctionBus.AccPacket.TimeGapSeconds, Converter={x:Static visualization:AccTimeGapBarConverter.Instance}, ConverterParameter=1}"/>
+											<Border Width="8" Height="12" VerticalAlignment="Bottom"
+                                                    Background="{Binding Car.VirtualFunctionBus.AccPacket.TimeGapSeconds, Converter={x:Static visualization:AccTimeGapBarConverter.Instance}, ConverterParameter=2}"/>
+											<Border Width="8" Height="16" VerticalAlignment="Bottom"
+                                                    Background="{Binding Car.VirtualFunctionBus.AccPacket.TimeGapSeconds, Converter={x:Static visualization:AccTimeGapBarConverter.Instance}, ConverterParameter=3}"/>
+											<Border Width="8" Height="20" VerticalAlignment="Bottom"
+                                                    Background="{Binding Car.VirtualFunctionBus.AccPacket.TimeGapSeconds, Converter={x:Static visualization:AccTimeGapBarConverter.Instance}, ConverterParameter=4}"/>
+										</StackPanel>
+										<TextBlock Grid.Row="1" Grid.Column="1" FontSize="11" TextAlignment="Center"
+                                                   Text="{Binding Car.VirtualFunctionBus.AccPacket.TimeGapSeconds, StringFormat='gap {0:F1} s'}"/>
+
+										<TextBlock Grid.Row="0" Grid.Column="2" FontSize="20" TextAlignment="Center" VerticalAlignment="Bottom"
+                                                   IsVisible="{Binding Car.VirtualFunctionBus.AccPacket.HasLead}"
+                                                   Text="{Binding Car.VirtualFunctionBus.AccPacket.LeadDistanceM, StringFormat='{}{0:F0} m'}"/>
+										<TextBlock Grid.Row="0" Grid.Column="2" FontSize="20" TextAlignment="Center" VerticalAlignment="Bottom"
+                                                   Foreground="#757575" Text="--"
+                                                   IsVisible="{Binding !Car.VirtualFunctionBus.AccPacket.HasLead}"/>
+										<TextBlock Grid.Row="1" Grid.Column="2" FontSize="11" TextAlignment="Center" Text="car ahead"/>
+									</Grid>
+
+									<StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center"
+                                                IsVisible="{Binding Car.VirtualFunctionBus.AccPacket.HasLead}">
+										<TextBlock FontSize="11" Foreground="#BDBDBD"
+                                                   Text="{Binding Car.VirtualFunctionBus.AccPacket.LeadSpeedKmh, StringFormat='ahead: {0:F0} km/h'}"/>
+										<TextBlock FontSize="11" Foreground="#BDBDBD"
+                                                   IsVisible="{Binding Car.VirtualFunctionBus.AccPacket.IsControlling}"
+                                                   Text="{Binding Car.VirtualFunctionBus.AccPacket.DesiredGapM, StringFormat='keep: {0:F0} m'}"/>
+									</StackPanel>
+
+									<Grid ColumnDefinitions="Auto,*,Auto,*"
+                                          IsVisible="{Binding Car.VirtualFunctionBus.AccPacket.IsControlling}">
+										<TextBlock Grid.Column="0" FontSize="11" Text="gas" VerticalAlignment="Center"/>
+										<ProgressBar Grid.Column="1" Margin="6,0,12,0" MinWidth="0" MinHeight="0" Height="6" VerticalAlignment="Center"
+                                                     Value="{Binding Car.VirtualFunctionBus.AccPacket.ThrottleRequest}"/>
+										<TextBlock Grid.Column="2" FontSize="11" Text="brake" VerticalAlignment="Center"/>
+										<ProgressBar Grid.Column="3" Margin="6,0,0,0" MinWidth="0" MinHeight="0" Height="6" VerticalAlignment="Center"
+                                                     Value="{Binding Car.VirtualFunctionBus.AccPacket.BrakeRequest}"/>
+									</Grid>
+
+									<TextBlock FontSize="10" Foreground="#9E9E9E" HorizontalAlignment="Center"
+                                               Text="C on/off   +/- set speed   T gap"/>
+								</StackPanel>
+							</Border>
                             <Grid ColumnDefinitions="Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
                                 <TextBlock Grid.Row="0" Grid.Column="0">X:</TextBlock>
                                 <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding X}"/>
@@ -70,6 +153,7 @@
                                 <TextBlock Grid.Row="5" Grid.Column="0">Distance Y:</TextBlock>
                                 <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Car.VirtualFunctionBus.DummyPacket.DistanceY}"/>
                             </Grid>
+							<TextBlock Text="Figyelem: 70 km/h felett az AEB nem tud minden helyzetet kezelni!" Foreground="#FF5252" FontWeight="Bold" TextWrapping="Wrap" Margin="0,12,0,0" IsVisible="{Binding $parent[UserControl].DataContext.IsWarningVisible}"/>
                         </StackPanel>
                     </DataTemplate>
                 </ContentControl.ContentTemplate>
