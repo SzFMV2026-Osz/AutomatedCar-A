@@ -50,18 +50,28 @@ namespace AutomatedCar.SystemComponents.EmergencyBraking
 
         public override void Process()
         {
+            double speed = this.movementController.Speed;
+
+            // Front AEB must not prevent the driver from reversing away from an obstacle.
+            // If the car is still moving forwards, keep braking until it has stopped.
+            if (speed < 0 || (this.movementController.Gear == GearPosition.R && speed <= 0.01))
+            {
+                this.Release();
+                return;
+            }
+
             Obstacle obstacle = this.obstacleSensor.GetNearestObstacle();
 
             // Keep the car stationary once an obstacle has caused a full AEB stop.
             // Without this, driver throttle would make it creep forward between cycles.
-            if (this.IsBraking && obstacle != null && this.movementController.Speed <= 0.01 &&
+            if (this.IsBraking && obstacle != null && speed <= 0.01 &&
                 obstacle.Distance <= StopMargin + 1)
             {
                 this.movementController.SetAssistInput(InputSource.AEB, new DriverInput { Brake = DriverInput.PedalMax });
                 return;
             }
 
-            if (obstacle == null || obstacle.ClosingSpeed <= 0 || this.movementController.Speed <= 0)
+            if (obstacle == null || obstacle.ClosingSpeed <= 0 || speed <= 0)
             {
                 this.Release();
                 return;

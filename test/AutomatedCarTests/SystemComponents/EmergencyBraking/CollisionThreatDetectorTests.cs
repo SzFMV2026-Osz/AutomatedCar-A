@@ -166,6 +166,23 @@ namespace AutomatedCarTests.SystemComponents.EmergencyBraking
                 }
 
                 Assert.Equal(0, car.MovementController.Speed, 3);
+                Assert.True(car.EmergencyBrake.IsBraking);
+
+                // After a full AEB stop, the driver must be able to reverse away.
+                int stoppedY = car.Y;
+                for (int tick = 0; tick < 60; tick++)
+                {
+                    car.MovementController.SetHmiInput(new DriverInput { Gear = GearPosition.R, Throttle = 100 });
+                    car.MovementController.Process(1.0 / 60);
+                    car.radar.Process();
+                    car.EmergencyBrake.Process();
+                }
+
+                Assert.Equal(GearPosition.R, car.MovementController.Gear);
+                Assert.False(car.EmergencyBrake.IsBraking);
+                Assert.Equal(0, car.VirtualFunctionBus.PowertrainPacket.Brake);
+                Assert.True(car.MovementController.Speed < 0, "The car must be able to reverse after an AEB stop");
+                Assert.True(car.Y > stoppedY, "The car must move away from the obstacle");
             }
             finally
             {
